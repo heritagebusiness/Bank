@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Court Order – Grace Period & Automatic Deposit Authorization</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #e0dcd4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Times New Roman', Times, serif;
+            padding: 30px 20px;
+        }
+
+        .document-container {
+            max-width: 8.5in;
+            width: 100%;
+            background: #fcf9f2;
+            padding: 0.9in 0.8in 1in 0.8in;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+            position: relative;
+            border: 1px solid #c8b8a0;
+        }
+
+        /* Decorative border */
+        .document-container::before {
+            content: '';
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            right: 14px;
+            bottom: 14px;
+            border: 2px solid #c9a84c;
+            border-radius: 2px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .content {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Watermark */
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-35deg);
+            font-size: 58pt;
+            font-weight: 700;
+            color: rgba(160, 140, 100, 0.07);
+            letter-spacing: 12px;
+            text-transform: uppercase;
+            pointer-events: none;
+            white-space: nowrap;
+            font-family: Arial, sans-serif;
+            z-index: 0;
+        }
+
+        /* Header */
+        .court-header {
+            text-align: center;
+            border-bottom: 3px double #1a2a4a;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+        }
+
+        .court-header .court-name {
+            font-size: 13pt;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #0f1a30;
+        }
+
+        .court-header .case-number {
+            font-size: 11pt;
+            font-weight: 600;
+            color: #1a2a4a;
+            margin-top: 4px;
+        }
+
+        .court-header .seal-placeholder {
+            display: inline-block;
+            width: 70px;
+            height: 70px;
+            border: 3px solid #c9a84c;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 70px;
+            font-size: 8pt;
+            font-weight: 700;
+            color: #1a2a4a;
+            margin-top: 6px;
+            background: #f6f0e4;
+        }
+
+        .case-style {
+            text-align: center;
+            font-size: 12pt;
+            font-weight: 600;
+            color: #0f1a30;
+            margin-top: 8px;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .case-style .sub {
+            font-weight: 400;
+            font-size: 11pt;
+            color: #2a3a5a;
+        }
+
+        /* Title */
+        .doc-title {
+            text-align: center;
+            font-size: 16pt;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #0f1a30;
+            border-bottom: 2px solid #c9a84c;
+            padding-bottom: 8px;
+            margin: 14px 0 16px 0;
+        }
+
+        .doc-title .gold {
+            color: #b8941e;
+        }
+
+        /* Body */
+        .section {
+            margin-bottom: 14px;
+        }
+
+        .section-title {
+            font-weight: 700;
+            font-size: 11.5pt;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #0f1a30;
+            border-bottom: 1px solid #d0d4d8;
+            padding-bottom: 3px;
+            margin-bottom: 6px;
+        }
+
+        .section-body {
+            font-size: 11pt;
+            line-height: 1.7;
+            color: #1e1e1e;
+            padding-left: 4px;
+        }
+
+        .section-body p {
+            margin-bottom: 6px;
+        }
+
+        .indent {
+            padding-left: 24px;
+        }
+
+        .indent-double {
+            padding-left: 48px;
+        }
+
+        .field-row {
+            display: flex;
+            padding: 4px 0;
+            align-items: baseline;
+            flex-wrap: wrap;
+        }
+
+        .field-label {
+            font-weight: 600;
+            width: 180px;
+            flex-shrink: 0;
+            color: #0f1a30;
+        }
+
+        .field-input {
+            flex: 1;
+            min-width: 200px;
+            border: none;
+            border-bottom: 1px solid #222;
+            background: transparent;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 11pt;
+            padding: 2px 4px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .field-input:focus {
+            border-bottom: 2px solid #1a2a4a;
+        }
+
+        .field-input::placeholder {
+            color: #aaa;
+            font-style: italic;
+            font-size: 10pt;
+        }
+
+        .sig-block {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px 30px;
+        }
+
+        .sig-item {
+            flex: 1 0 200px;
+            margin-bottom: 10px;
+        }
+
+        .sig-line {
+            border-bottom: 1px solid #222;
+            width: 100%;
+            margin-top: 18px;
+            margin-bottom: 3px;
+        }
+
+        .sig-label {
+            font-size: 9.5pt;
+            color: #333;
+        }
+
+        .sig-label .title {
+            font-style: italic;
+            color: #555;
+            font-size: 9pt;
+        }
+
+        .sig-date-line {
+            border-bottom: 1px solid #888;
+            width: 160px;
+            margin-top: 14px;
+            margin-bottom: 2px;
+        }
+
+        .sig-date-label {
+            font-size: 9pt;
+            color: #555;
+        }
+
+        /* Buttons */
+        .btn-group {
+            margin-top: 28px;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 32px;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 12pt;
+            font-weight: 600;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: #1a2a4a;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #0f1a30;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(26, 42, 74, 0.3);
+        }
+
+        .btn-success {
+            background: #1a7a3a;
+            color: #fff;
+        }
+
+        .btn-success:hover {
+            background: #0f5a2a;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(26, 122, 58, 0.3);
+        }
+
+        .btn-gold {
+            background: #c9a84c;
+            color: #fff;
+        }
+
+        .btn-gold:hover {
+            background: #b8941e;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(201, 168, 76, 0.3);
+        }
+
+        .btn-danger {
+            background: #8b2020;
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background: #6a1515;
+            transform: translateY(-1px);
+        }
+
+        .footer {
+            margin-top: 24px;
+            padding-top: 10px;
+            border-top: 1px solid #c8d0d8;
+            font-size: 9pt;
+            color: #6a7a8a;
+            text-align: center;
+            letter-spacing: 0.3px;
+        }
+
+        .notary-box {
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px 30px;
+            align-items: flex-start;
+        }
+
+        .notary-left {
+            flex: 2;
+            min-width: 220px;
+        }
+
+        .notary-seal {
+            flex: 1;
+            min-width: 100px;
+            max-width: 130px;
+        }
+
+        .notary-seal .seal-placeholder {
+            width: 110px;
+            height: 110px;
+            border: 2px dashed #888;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+            font-size: 9pt;
+            text-align: center;
+            border-radius: 4px;
+            background: #f6f0e4;
+        }
+
+        .disclaimer {
+            margin-top: 14px;
+            padding: 10px 14px;
+            background: #f4f1ea;
+            border-left: 4px solid #8b2020;
+            font-size: 9.5pt;
+            color: #3a3a3a;
+            line-height: 1.5;
+        }
+
+        .disclaimer strong {
+            color: #0f1a30;
+        }
+
+        /* Print */
+        @media print {
+            body {
+                background: #fff;
+                padding: 0;
+            }
+            .document-container {
+                box-shadow: none;
+                border: none;
+                border-radius: 0;
+                padding: 0.6in 0.6in 0.6in 0.6in;
+                max-width: 100%;
+                background: #fff;
+            }
+            .document-container::before {
+                top: 10px;
+                left: 10px;
+                right: 10px;
+                bottom: 10px;
+            }
+            .watermark {
+                color: rgba(160, 140, 100, 0.05);
+            }
+            .btn-group {
+                display: none;
+            }
+            .field-input {
+                border-bottom: 1px solid #222;
+            }
+            .notary-seal .seal-placeholder {
+                border-color: #aaa;
+                background: #f8f4ec;
+            }
+        }
+
+        /* Mobile */
+        @media (max-width: 600px) {
+            .document-container {
+                padding: 0.3in 0.2in;
+            }
+            .document-container::before {
+                top: 6px;
+                left: 6px;
+                right: 6px;
+                bottom: 6px;
+            }
+            .field-row {
+                flex-direction: column;
+                padding: 4px 0;
+            }
+            .field-label {
+                width: 100%;
+                font-size: 10.5pt;
+            }
+            .field-input {
+                width: 100%;
+                min-width: unset;
+                font-size: 11pt;
+                padding: 4px 2px;
+            }
+            .sig-block {
+                flex-direction: column;
+            }
+            .court-header .court-name {
+                font-size: 11pt;
+            }
+            .doc-title {
+                font-size: 13pt;
+            }
+            .btn {
+                width: 100%;
+                text-align: center;
+            }
+            .notary-box {
+                flex-direction: column;
+            }
+            .notary-seal {
+                max-width: 100%;
+            }
+            .btn-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        /* Print button styling */
+        .btn-print {
+            background: #2a3a5a;
+            color: #fff;
+        }
+        .btn-print:hover {
+            background: #1a2a4a;
+        }
+    </style>
+</head>
+<body>
+
+<div class="document-container" id="courtDocument">
+
+    <!-- WATERMARK -->
+    <div class="watermark">OFFICIAL COURT DOCUMENT</div>
+
+    <div class="content">
+
+        <!-- HEADER -->
+        <div class="court-header">
+            <div class="court-name">IN THE CIRCUIT COURT OF THE STATE OF CALIFORNIA</div>
+            <div class="seal-placeholder">COURT SEAL</div>
+            <div class="case-number">CASE NO: CV-2026-0731-001</div>
+        </div>
+
+        <div class="case-style">
+            IN RE: RETIREMENT AND CONTRACT BUYOUT OF <br />
+            KEANU CHARLES REEVES
+            <div class="sub">JOAN LUISER, Account Bearer</div>
+        </div>
+
+        <!-- TITLE -->
+        <div class="doc-title">
+            ORDER GRANTING GRACE PERIOD <br />
+            <span class="gold">&amp;</span> AUTOMATIC DEPOSIT AUTHORIZATION
+        </div>
+
+        <!-- FINDINGS -->
+        <div class="section">
+            <div class="section-title">Findings of Fact</div>
+            <div class="section-body">
+                <p>THIS MATTER comes before the Court upon the plea of the Retiree, KEANU CHARLES REEVES, who is yet to complete his retirement and contract buyout, including government-authorized insurance, which has led to his retirement being delayed as agreed and required for complete retirement clearance and license issuance.</p>
+                <p>UPON CONSIDERATION of the foregoing, the Court finds as follows:</p>
+                <div class="indent">
+                    <p>1. The Retiree, Keanu Charles Reeves, has requested a grace period to complete the remaining requirements for his retirement clearance and license issuance.</p>
+                    <p>2. The Account Bearer, Joan Luiser, has agreed to facilitate the required payments on behalf of the Retiree.</p>
+                    <p>3. The retirement process remains incomplete pending the completion of transfer enablement requirements and government-authorized insurance clearance.</p>
+                    <p>4. The parties have agreed to the terms set forth herein to resolve the pending matters.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ORDER -->
+        <div class="section">
+            <div class="section-title">Court Order</div>
+            <div class="section-body">
+                <p><strong>IT IS HEREBY ORDERED AND ADJUDGED as follows:</strong></p>
+                <div class="indent">
+                    <p><strong>1. GRACE PERIOD GRANTED:</strong><br />
+                    The Retiree, Keanu Charles Reeves, and the Account Bearer, Joan Luiser, are hereby granted a grace period ending on <strong>SEPTEMBER 3, 2026 (03-09-2026)</strong>, to complete all outstanding requirements for retirement clearance.</p>
+
+                    <p><strong>2. PAYMENT REQUIREMENT:</strong><br />
+                    On or before the agreed date of <strong>SEPTEMBER 3, 2026 (03-09-2026)</strong>, the Account Bearer, Joan Luiser, shall make a total deposit of <strong>$1,050.00 (One Thousand Fifty Dollars)</strong> for accumulated transfer enablement fees.</p>
+
+                    <p><strong>3. COURT COMMUNICATION:</strong><br />
+                    Upon receipt of the required payment, the Court shall, on behalf of the Retiree and the Account Bearer, send a formal letter to the Heritage Capital Business Bank headquarters requesting a grace period ending on the 3rd day of September, 2026.</p>
+
+                    <p><strong>4. AUTOMATIC DEPOSIT OPTION:</strong><br />
+                    If the Account Bearer wishes for the bank to set up automatic deposit when the transfer enablement payments have been completed, the Account Bearer shall complete the fields below and resubmit for Court review and reprocessing.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- FORM -->
+        <div class="section" style="margin-top:10px;">
+            <div class="section-title">Automatic Deposit Authorization Form</div>
+            <div class="section-body">
+
+                <div class="field-row">
+                    <span class="field-label">Bank Name:</span>
+                    <input type="text" class="field-input" id="bankName" placeholder="Enter bank name" />
+                </div>
+
+                <div class="field-row">
+                    <span class="field-label">Bank Account Number:</span>
+                    <input type="text" class="field-input" id="accountNumber" placeholder="Enter account number" />
+                </div>
+
+                <div class="field-row">
+                    <span class="field-label">Routing Number (ABA):</span>
+                    <input type="text" class="field-input" id="routingNumber" placeholder="Enter routing number" />
+                </div>
+
+                <div class="field-row">
+                    <span class="field-label">Amount to be Deposited:</span>
+                    <input type="text" class="field-input" id="depositAmount" placeholder="Enter amount" />
+                </div>
+
+                <div style="margin-top:10px; padding:10px 12px; background:#f4f1ea; border-left:3px solid #c9a84c;">
+                    <p style="font-size:10.5pt; margin-bottom:2px;"><strong>Authorization:</strong></p>
+                    <p style="font-size:10.5pt; color:#3a3a3a;">I, the undersigned Account Bearer, hereby authorize the setup of automatic deposit for the above-referenced account upon completion of all transfer enablement payments.</p>
+                </div>
+
+                <div style="margin-top:12px;">
+                    <div class="field-row">
+                        <span class="field-label">Signature:</span>
+                        <input type="text" class="field-input" id="signature" placeholder="Sign here" style="font-family:'Brush Script MT',cursive; font-size:14pt;" />
+                    </div>
+                    <div class="field-row">
+                        <span class="field-label">Date:</span>
+                        <input type="date" class="field-input" id="signatureDate" style="max-width:200px;" />
+                    </div>
+                </div>
+
+                <div style="margin-top:12px;">
+                    <div class="field-row">
+                        <span class="field-label">Printed Name:</span>
+                        <input type="text" class="field-input" id="printedName" placeholder="Enter printed name" />
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- SIGNATURE BLOCK -->
+        <div class="section" style="margin-top:4px;">
+            <div class="section-title">Court Certification</div>
+            <div class="section-body">
+
+                <div class="sig-block">
+                    <div class="sig-item">
+                        <div><strong>IT IS SO ORDERED.</strong></div>
+                        <div class="sig-line"></div>
+                        <div class="sig-label">Judge's Signature</div>
+                        <div style="margin-top:4px;"><span class="sig-label">Honorable Judge Name</span></div>
+                        <div class="sig-date-line"></div>
+                        <div class="sig-date-label">Date</div>
+                    </div>
+
+                    <div class="sig-item">
+                        <div><strong>CLERK'S CERTIFICATION:</strong></div>
+                        <div class="sig-line"></div>
+                        <div class="sig-label">Clerk of Court Signature</div>
+                        <div style="margin-top:4px;"><span class="sig-label">Print Name</span></div>
+                        <div class="sig-date-line"></div>
+                        <div class="sig-date-label">Date</div>
+                    </div>
+                </div>
+
+                <div class="notary-box">
+                    <div class="notary-left">
+                        <div style="font-weight:600; font-size:10.5pt; color:#0f1a30;">Notary Acknowledgment:</div>
+                        <div style="margin-top:4px;">
+                            <div class="sig-line" style="width:280px;"></div>
+                            <div class="sig-label">Notary Public Signature</div>
+                            <div style="margin-top:3px;"><span class="sig-label">Print Name</span></div>
+                            <div style="margin-top:3px;"><span class="sig-label">My Commission Expires: ___________________________</span></div>
+                        </div>
+                    </div>
+                    <div class="notary-seal">
+                        <div class="seal-placeholder">NOTARY SEAL</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- DISCLAIMER -->
+        <div class="disclaimer">
+            <strong>Disclaimer:</strong> This Order is effective immediately upon issuance and shall remain in full force and effect until the grace period expires on September 3, 2026. All information contained herein is subject to verification upon final execution.
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            Order Granting Grace Period &amp; Automatic Deposit Authorization – CV-2026-0731-001 – Page 1 of 1
+        </div>
+
+    </div>
+    <!-- end content -->
+</div>
+<!-- end document-container -->
+
+<!-- BUTTONS -->
+<div class="btn-group">
+    <button class="btn btn-primary" onclick="window.print()">📄 Print / Save as PDF</button>
+    <button class="btn btn-success" onclick="exportDocument()">⬇️ Download as PDF</button>
+    <button class="btn btn-gold" onclick="resetFields()">🔄 Clear All Fields</button>
+</div>
+
+<script>
+    // Reset all input fields
+    function resetFields() {
+        const inputs = document.querySelectorAll('.field-input');
+        inputs.forEach(input => {
+            if (input.type === 'date') {
+                input.value = '';
+            } else {
+                input.value = '';
+            }
+        });
+        // Also reset any textarea if present
+        const textareas = document.querySelectorAll('textarea');
+        textareas.forEach(ta => ta.value = '');
+    }
+
+    // Export as PDF using window.print()
+    function exportDocument() {
+        // Ensure all fields are visible before printing
+        window.print();
+    }
+
+    // Optional: Auto-populate current date
+    document.addEventListener('DOMContentLoaded', function() {
+        const dateInput = document.getElementById('signatureDate');
+        if (dateInput) {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            dateInput.value = yyyy + '-' + mm + '-' + dd;
+        }
+    });
+</script>
+
+</body>
+</html>
